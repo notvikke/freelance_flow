@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/DashboardLayout';
-import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import { createProject } from '../services/api';
 import { Briefcase } from 'lucide-react';
 
 export default function AddProject() {
-    const { user } = useAuth();
     const navigate = useNavigate();
     const [name, setName] = useState('');
     const [contractValue, setContractValue] = useState('');
@@ -19,15 +17,14 @@ export default function AddProject() {
         e.preventDefault();
         setError('');
         try {
-            await api.post('/projects/', {
+            await createProject({
                 name,
                 contract_value: parseFloat(contractValue),
                 currency,
                 exchange_rate: 1.0, // Simplified for MVP
                 platform_fee_percent: 0.0,
                 probability_score: parseFloat(probability),
-                status,
-                user_id: user?.id
+                status: status as 'pipeline' | 'active' | 'completed' | 'cancelled',
             });
             navigate('/');
         } catch (err: any) {
@@ -83,8 +80,8 @@ export default function AddProject() {
                                     className="mt-2 block w-full rounded-md border-0 py-2 px-3 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
                                 >
                                     <option value="USD">USD ($)</option>
-                                    <option value="EUR">EUR (€)</option>
-                                    <option value="GBP">GBP (£)</option>
+                                    <option value="EUR">EUR (EUR)</option>
+                                    <option value="GBP">GBP (GBP)</option>
                                 </select>
                             </div>
                         </div>

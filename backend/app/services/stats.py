@@ -1,8 +1,9 @@
 from sqlalchemy.orm import Session
 from ..models import models
 from sqlalchemy import func
+from typing import Optional
 
-def calculate_real_hourly_rate(db: Session, user_id: str, project_id: str = None):
+def calculate_real_hourly_rate(db: Session, user_id: str, project_id: Optional[str] = None):
     # 1. Base Query for Projects
     query = db.query(models.Project).filter(models.Project.user_id == user_id)
     if project_id:

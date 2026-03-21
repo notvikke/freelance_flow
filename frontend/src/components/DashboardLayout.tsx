@@ -1,11 +1,22 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { LayoutDashboard, PieChart, Calculator, Settings, LogOut, Menu } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 interface DashboardLayoutProps {
     children: ReactNode;
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
+
     return (
         <div className="flex h-screen bg-slate-50 font-sans">
             {/* Sidebar */}
@@ -16,13 +27,13 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     </h1>
                 </div>
                 <nav className="flex-1 p-4 space-y-2">
-                    <NavItem icon={LayoutDashboard} label="Dashboard" active />
-                    <NavItem icon={PieChart} label="Forecasts" />
-                    <NavItem icon={Calculator} label="Tax Vault" />
-                    <NavItem icon={Settings} label="Settings" />
+                    <NavItem icon={LayoutDashboard} label="Dashboard" to="/" />
+                    <NavItem icon={PieChart} label="Forecasts" to="/forecasts" />
+                    <NavItem icon={Calculator} label="Tax Vault" to="/tax-vault" />
+                    <NavItem icon={Settings} label="Settings" to="/settings" />
                 </nav>
                 <div className="p-4 border-t border-slate-100">
-                    <button className="flex items-center space-x-3 text-slate-500 hover:text-red-600 transition-colors w-full px-4 py-2">
+                    <button onClick={handleLogout} className="flex items-center space-x-3 text-slate-500 hover:text-red-600 transition-colors w-full px-4 py-2">
                         <LogOut size={20} />
                         <span className="font-medium">Logout</span>
                     </button>
@@ -50,16 +61,19 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     );
 }
 
-function NavItem({ icon: Icon, label, active = false }: { icon: any, label: string, active?: boolean }) {
+function NavItem({ icon: Icon, label, to }: { icon: LucideIcon, label: string, to: string }) {
     return (
-        <button
-            className={`flex items-center space-x-3 w-full px-4 py-3 rounded-xl transition-all ${active
+        <NavLink
+            to={to}
+            className={({ isActive }) =>
+                `flex items-center space-x-3 w-full px-4 py-3 rounded-xl transition-all ${isActive
                     ? 'bg-indigo-50 text-indigo-700 font-semibold'
                     : 'text-slate-600 hover:bg-slate-50'
-                }`}
+                }`
+            }
         >
             <Icon size={20} />
             <span>{label}</span>
-        </button>
+        </NavLink>
     );
 }

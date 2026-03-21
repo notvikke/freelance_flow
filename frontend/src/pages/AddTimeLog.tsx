@@ -7,7 +7,7 @@ import { Clock } from 'lucide-react';
 import type { Project } from '../types';
 
 export default function AddTimeLog() {
-    const { user } = useAuth();
+    const { token } = useAuth();
     const navigate = useNavigate();
     const { projectId } = useParams();
 
@@ -20,8 +20,8 @@ export default function AddTimeLog() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (user?.id) {
-            getProjects(user.id).then(data => {
+        if (token) {
+            getProjects().then(data => {
                 setProjects(data);
                 if (!selectedProject && data.length > 0) {
                     setSelectedProject(data[0].id);
@@ -29,7 +29,7 @@ export default function AddTimeLog() {
                 setLoading(false);
             }).catch(() => setLoading(false));
         }
-    }, [user?.id, selectedProject]);
+    }, [token]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

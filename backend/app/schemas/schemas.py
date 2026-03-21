@@ -1,7 +1,6 @@
-from pydantic import BaseModel
 from typing import Optional, List
 from datetime import date, datetime
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, ConfigDict, Field
 
 class Token(BaseModel):
     access_token: str
@@ -24,8 +23,7 @@ class TimeLogCreate(TimeLogBase):
 class TimeLog(TimeLogBase):
     id: str
     created_at: datetime
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ProjectBase(BaseModel):
     name: str
@@ -46,8 +44,7 @@ class Project(ProjectBase):
     user_id: str
     created_at: datetime
     # time_logs: List[TimeLog] = [] # potential circular dependency if not careful
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 class TaxRuleBase(BaseModel):
     name: str
@@ -60,8 +57,7 @@ class TaxRule(TaxRuleBase):
     id: str
     user_id: str
     created_at: datetime
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 class UserBase(BaseModel):
     email: EmailStr
@@ -79,10 +75,9 @@ class UserLogin(BaseModel):
 class User(UserBase):
     id: str
     created_at: datetime
-    projects: List[Project] = []
-    tax_rules: List[TaxRule] = []
-    class Config:
-        orm_mode = True
+    projects: List[Project] = Field(default_factory=list)
+    tax_rules: List[TaxRule] = Field(default_factory=list)
+    model_config = ConfigDict(from_attributes=True)
 
 # Forecast Schemas
 class ForecastRequest(BaseModel):

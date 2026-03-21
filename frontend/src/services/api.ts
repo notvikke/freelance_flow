@@ -16,27 +16,36 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-export const getProjects = async (userId: string) => {
-    const response = await api.get<Project[]>(`/projects/?user_id=${userId}`);
+export const getProjects = async () => {
+    const response = await api.get<Project[]>(`/projects/`);
     return response.data;
 };
 
-export const getForecast = async (userId: string) => {
-    const response = await api.post<ForecastResponse>(`/projects/forecast?user_id=${userId}`, {
+export const getForecast = async () => {
+    const response = await api.post<ForecastResponse>(`/projects/forecast`, {
         months_history: 6,
         include_pipeline: true
     });
     return response.data;
 };
 
-export const getStats = async (userId: string) => {
-    const response = await api.get<RealHourlyRateResponse>(`/stats/real-hourly-rate?user_id=${userId}`);
+export const getStats = async () => {
+    const response = await api.get<RealHourlyRateResponse>(`/stats/real-hourly-rate`);
     return response.data;
 };
 
-export const createProject = async (projectData: any) => {
-    // Note: API expects project data in body, user_id as query param currently
-    const response = await api.post(`/projects/?user_id=${projectData.user_id}`, projectData);
+interface CreateProjectPayload {
+    name: string;
+    contract_value: number;
+    currency: string;
+    exchange_rate: number;
+    platform_fee_percent: number;
+    probability_score: number;
+    status: 'pipeline' | 'active' | 'completed' | 'cancelled';
+}
+
+export const createProject = async (projectData: CreateProjectPayload) => {
+    const response = await api.post(`/projects/`, projectData);
     return response.data;
 };
 

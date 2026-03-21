@@ -6,6 +6,9 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AddProject from './pages/AddProject';
 import AddTimeLog from './pages/AddTimeLog';
+import Forecasts from './pages/Forecasts';
+import TaxVault from './pages/TaxVault';
+import Settings from './pages/Settings';
 import { DashboardLayout } from './components/DashboardLayout';
 import { MetricCard } from './components/MetricCard';
 import { IncomeChart } from './components/IncomeChart';
@@ -22,21 +25,21 @@ function ProtectedRoute({ children }: { children: ReactElement }) {
 }
 
 function Dashboard() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [stats, setStats] = useState<RealHourlyRateResponse | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!token) return;
 
     const fetchData = async () => {
       try {
         const [projectsData, forecastData, statsData] = await Promise.all([
-          getProjects(user.id),
-          getForecast(user.id),
-          getStats(user.id)
+          getProjects(),
+          getForecast(),
+          getStats()
         ]);
         setProjects(projectsData);
         setForecast(forecastData);
@@ -49,7 +52,7 @@ function Dashboard() {
     };
 
     fetchData();
-  }, [user?.id]);
+  }, [token]);
 
   if (loading) {
     return (
@@ -133,6 +136,21 @@ function App() {
           <Route path="/projects/new" element={
             <ProtectedRoute>
               <AddProject />
+            </ProtectedRoute>
+          } />
+          <Route path="/forecasts" element={
+            <ProtectedRoute>
+              <Forecasts />
+            </ProtectedRoute>
+          } />
+          <Route path="/tax-vault" element={
+            <ProtectedRoute>
+              <TaxVault />
+            </ProtectedRoute>
+          } />
+          <Route path="/settings" element={
+            <ProtectedRoute>
+              <Settings />
             </ProtectedRoute>
           } />
           <Route path="/time-logs/new" element={
